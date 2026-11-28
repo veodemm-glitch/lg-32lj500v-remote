@@ -1,0 +1,8 @@
+{
+  "appId": "com.xiaomi.lgremote",
+  "appName": "LG Magic Remote",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
