@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LG 32LJ500V Remote — Xiaomi 15 Ultra</title>
+  <style>
+    :root {
+      --bg: #050507;
+      --surface: #111216;
+      --surface-active: #1d2029;
+      --accent: #a50034;
+      --accent-glow: rgba(165, 0, 52, 0.55);
+      --ir-cyan: #00e5ff;
+      --text: #f3f4f6;
+      --muted: #8b909e;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px 14px 26px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Верхняя панель статуса ИК-порта */
+    .ir-bar {
+      width: 100%;
+      max-width: 390px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+
+    .ir-led-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ir-led {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #272a34;
+      transition: all 0.08s ease;
+    }
+
+    .ir-led.firing {
+      background: var(--ir-cyan);
+      box-shadow: 0 0 14px var(--ir-cyan), 0 0 28px var(--ir-cyan);
+      transform: scale(1.3);
+    }
+
+    .model-badge {
+      background: rgba(165, 0, 52, 0.22);
+      border: 1px solid rgba(165, 0, 52, 0.5);
+      color: #ff6b93;
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Корпус пульта */
+    .remote-body {
+      width: 100%;
+      max-width: 390px;
+      background: linear-gradient(180deg, #14161c 0%, #0b0c10 100%);
+      border: 1px solid var(--border);
+      border-radius: 36px;
+      padding: 18px 16px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 16px;
+      height: 46px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.92);
+      background: var(--surface-active);
+    }
+
+    .btn-power {
+      background: rgba(220, 38, 38, 0.18);
+      border-color: rgba(220, 38, 38, 0.5);
+      color: #f87171;
+      max-width: 58px;
+      height: 52px;
+      border-radius: 50%;
+      font-size: 20px;
+    }
+
+    .btn-circle {
+      max-width: 58px;
+      height: 52px;
+      border-radius: 50%;
+      font-size: 12px;
+    }
+
+    /* Цифровой блок 0-9 для переключения каналов */
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .numpad .btn {
+      height: 44px;
+      font-size: 17px;
+      border-radius: 14px;
+    }
+
+    /* Качельки громкости и каналов */
+    .rockers-grid {
+      display: grid;
+      grid-template-columns: 1fr 0.72fr 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .rocker {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      height: 122px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .rocker button {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .rocker button:active {
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .rocker-label {
+      text-align: center;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .center-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Крестовина D-Pad */
+    .dpad-container {
+      width: 196px;
+      height: 196px;
+      margin: 2px auto;
+      position: relative;
+      border-radius: 50%;
+      background: radial-gradient(circle, #1a1d26 0%, #101217 100%);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.75);
+    }
+
+    .dpad-btn {
+      position: absolute;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .dpad-btn:active {
+      color: var(--ir-cyan);
+    }
+
+    .dpad-up { top: 4px; left: 50%; transform: translateX(-50%); width: 68px; height: 50px; }
+    .dpad-down { bottom: 4px; left: 50%; transform: translateX(-50%); width: 68px; height: 50px; }
+    .dpad-left { left: 4px; top: 50%; transform: translateY(-50%); width: 50px; height: 68px; }
+    .dpad-right { right: 4px; top: 50%; transform: translateY(-50%); width: 50px; height: 68px; }
+
+    .dpad-ok {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #a50034, #7a0026);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 0 6px 20px var(--accent-glow);
+      cursor: pointer;
+    }
+
+    .dpad-ok:active {
+      transform: translate(-50%, -50%) scale(0.92);
+    }
+
+    /* Цветные кнопки телетекста/меню LG */
+    .color-row .btn {
+      height: 34px;
+      border-radius: 10px;
+    }
+    .c-red { background: rgba(239, 68, 68, 0.25); border-color: rgba(239, 68, 68, 0.5); }
+    .c-green { background: rgba(34, 197, 94, 0.25); border-color: rgba(34, 197, 94, 0.5); }
+    .c-yellow { background: rgba(234, 179, 8, 0.25); border-color: rgba(234, 179, 8, 0.5); }
+    .c-blue { background: rgba(59, 130, 246, 0.25); border-color: rgba(59, 130, 246, 0.5); }
+  </style>
+</head>
+<body>
+
+  <div class="ir-bar">
+    <div class="ir-led-wrap">
+      <div id="irLed" class="ir-led"></div>
+      <div>
+        <div style="font-size: 13px; font-weight: 700;">LG 32LJ500V (NEC 38kHz)</div>
+        <div id="irStatusSub" style="font-size: 11px; color: var(--muted);">ИК-передатчик готов</div>
+      </div>
+    </div>
+    <div class="model-badge">32LJ500V</div>
+  </div>
+
+  <div class="remote-body">
+    <!-- Верхний ряд: Питание, Меню настроек, Вход (HDMI/AV/TV) -->
+    <div class="row">
+      <button class="btn btn-power" onclick="sendCmd('POWER')">⏻</button>
+      <button class="btn" onclick="sendCmd('SETTINGS')">⚙ Настройки</button>
+      <button class="btn btn-circle" onclick="sendCmd('INPUT')">Вход</button>
+    </div>
+
+    <!-- Цифровая клавиатура для прямого набора каналов -->
+    <div class="numpad">
+      <button class="btn" onclick="sendCmd('NUM_1')">1</button>
+      <button class="btn" onclick="sendCmd('NUM_2')">2</button>
+      <button class="btn" onclick="sendCmd('NUM_3')">3</button>
+      <button class="btn" onclick="sendCmd('NUM_4')">4</button>
+      <button class="btn" onclick="sendCmd('NUM_5')">5</button>
+      <button class="btn" onclick="sendCmd('NUM_6')">6</button>
+      <button class="btn" onclick="sendCmd('NUM_7')">7</button>
+      <button class="btn" onclick="sendCmd('NUM_8')">8</button>
+      <button class="btn" onclick="sendCmd('NUM_9')">9</button>
+      <button class="btn" style="font-size:12px" onclick="sendCmd('LIST')">СПИСОК</button>
+      <button class="btn" onclick="sendCmd('NUM_0')">0</button>
+      <button class="btn" style="font-size:12px" onclick="sendCmd('QVIEW')">ПРЕД. КАН</button>
+    </div>
+
+    <!-- Громкость, Без звука, Таймер сна и Каналы -->
+    <div class="rockers-grid">
+      <div class="rocker">
+        <button onclick="sendCmd('VOL_UP')">+</button>
+        <div class="rocker-label">ГРОМК</div>
+        <button onclick="sendCmd('VOL_DOWN')">−</button>
+      </div>
+
+      <div class="center-col">
+        <button class="btn" onclick="sendCmd('MUTE')">🔇</button>
+        <button class="btn" style="font-size:11px" onclick="sendCmd('SLEEP')">Сон</button>
+      </div>
+
+      <div class="rocker">
+        <button onclick="sendCmd('CH_UP')">▲</button>
+        <div class="rocker-label">КАНАЛ</div>
+        <button onclick="sendCmd('CH_DOWN')">▼</button>
+      </div>
+    </div>
+
+    <!-- Навигация по меню ТВ -->
+    <div class="dpad-container">
+      <button class="dpad-btn dpad-up" onclick="sendCmd('UP')">▲</button>
+      <button class="dpad-btn dpad-down" onclick="sendCmd('DOWN')">▼</button>
+      <button class="dpad-btn dpad-left" onclick="sendCmd('LEFT')">◀</button>
+      <button class="dpad-btn dpad-right" onclick="sendCmd('RIGHT')">▶</button>
+      <button class="dpad-ok" onclick="sendCmd('OK')">OK</button>
+    </div>
+
+    <!-- Назад, Инфо о канале, Выход -->
+    <div class="row">
+      <button class="btn" onclick="sendCmd('BACK')">↩ Назад</button>
+      <button class="btn" onclick="sendCmd('INFO')">ℹ Инфо</button>
+      <button class="btn" onclick="sendCmd('EXIT')">✕ Выход</button>
+    </div>
+
+    <!-- Дополнительные кнопки LG 32LJ500V (Формат экрана, Телегид, Субтитры) -->
+    <div class="row">
+      <button class="btn" style="font-size:12px" onclick="sendCmd('RATIO')">Формат 16:9</button>
+      <button class="btn" style="font-size:12px" onclick="sendCmd('GUIDE')">Телегид</button>
+      <button class="btn" style="font-size:12px" onclick="sendCmd('SUBTITLE')">Субтитры</button>
+    </div>
+
+    <!-- Цветные кнопки меню LG -->
+    <div class="row color-row">
+      <button class="btn c-red" onclick="sendCmd('RED')"></button>
+      <button class="btn c-green" onclick="sendCmd('GREEN')"></button>
+      <button class="btn c-yellow" onclick="sendCmd('YELLOW')"></button>
+      <button class="btn c-blue" onclick="sendCmd('BLUE')"></button>
+    </div>
+  </div>
+
+  <script>
+    // Точная таблица ИК-кодов (NEC 32-bit, адрес 0x20DF) для телевизора LG 32LJ500V
+    const LG_32LJ500V_CODES = {
+      POWER:    '0x20DF10EF',
+      INPUT:    '0x20DFD02F',
+      SETTINGS: '0x20DFC23D',
+      NUM_1:    '0x20DF8877',
+      NUM_2:    '0x20DF48B7',
+      NUM_3:    '0x20DFC837',
+      NUM_4:    '0x20DF28D7',
+      NUM_5:    '0x20DFA857',
+      NUM_6:    '0x20DF6897',
+      NUM_7:    '0x20DFE817',
+      NUM_8:    '0x20DF18E7',
+      NUM_9:    '0x20DF9867',
+      NUM_0:    '0x20DF08F7',
+      LIST:     '0x20DFCA35',
+      QVIEW:    '0x20DF58A7',
+      VOL_UP:   '0x20DF40BF',
+      VOL_DOWN: '0x20DFC03F',
+      MUTE:     '0x20DF906F',
+      SLEEP:    '0x20DF708F',
+      CH_UP:    '0x20DF00FF',
+      CH_DOWN:  '0x20DF807F',
+      UP:       '0x20DF02FD',
+      DOWN:     '0x20DF827D',
+      LEFT:     '0x20DFE01F',
+      RIGHT:    '0x20DF609F',
+      OK:       '0x20DF22DD',
+      BACK:     '0x20DF14EB',
+      INFO:     '0x20DF55AA',
+      EXIT:     '0x20DFDA25',
+      RATIO:    '0x20DF9E61',
+      GUIDE:    '0x20DFD52A',
+      SUBTITLE: '0x20DF9C63',
+      RED:      '0x20DF4EB1',
+      GREEN:    '0x20DF8E71',
+      YELLOW:   '0x20DFC639',
+      BLUE:     '0x20DF8679'
+    };
+
+    function triggerFeedback() {
+      const led = document.getElementById('irLed');
+      led.classList.add('firing');
+      setTimeout(() => led.classList.remove('firing'), 130);
+
+      if (navigator.vibrate) {
+        navigator.vibrate(20);
+      }
+      if (window.Capacitor?.Plugins?.Haptics) {
+        window.Capacitor.Plugins.Haptics.impact({ style: 'LIGHT' }).catch(() => {});
+      }
+    }
+
+    async function sendCmd(action) {
+      triggerFeedback();
+      const hex = LG_32LJ500V_CODES[action];
+      if (!hex) return;
+
+      const irPlugin = window.Capacitor?.Plugins?.IrBlaster;
+      if (irPlugin) {
+        try {
+          await irPlugin.transmitNecHex({ hex });
+          document.getElementById('irStatusSub').textContent = `Сигнал отправлен: ${action} (${hex})`;
+        } catch (err) {
+          document.getElementById('irStatusSub').textContent = `Ошибка ИК: ${err.message || err}`;
+        }
+      } else {
+        document.getElementById('irStatusSub').textContent = `Нужна сборка APK (код: ${hex})`;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      const irPlugin = window.Capacitor?.Plugins?.IrBlaster;
+      if (irPlugin) {
+        const res = await irPlugin.hasIrEmitter();
+        document.getElementById('irStatusSub').textContent = res.available
+          ? 'ИК-порт Xiaomi активен • Направьте на ТВ'
+          : 'ИК-передатчик не найден';
+      }
+    });
+  </script>
+</body>
+</html>
